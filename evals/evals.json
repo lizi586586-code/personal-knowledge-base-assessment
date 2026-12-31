@@ -10,7 +10,7 @@
     {
       "id": 2,
       "prompt": "我希望复用过去的研究方法，常常重复劳动，下次希望找回案例和可执行步骤。请评估我已授权的项目文件。",
-      "expected_output": "沿用已给出的三个答案，无需再确认需求地图和本体；在明确的读取范围内盘点和选样，依据证据形成任务驱动的候选对象与关系，输出短诊断和下一步。",
+      "expected_output": "沿用已给出的三个答案，无需再确认需求地图和本体；在明确的读取范围内完整盘点并逐项检查可读资料，依据证据形成任务驱动的候选对象与关系，输出覆盖限制、短诊断和下一步。",
       "files": []
     },
     {
@@ -52,14 +52,112 @@
     {
       "id": 9,
       "prompt": "我的资料可能存在电脑、手机和多个应用里，请问我都使用哪些位置。",
-      "expected_output": "把存放位置视为可多选问题；优先使用宿主支持的多选组件，不支持时允许自由输入多个答案，不要求只选一个；按宿主规则尽量保留可回看的问题。",
+      "expected_output": "把存放位置视为可多选问题；在 Codex 直接于聊天正文列出选项并接受多项自由输入，不调用组件；其他宿主尊重用户偏好和宿主能力。",
       "files": []
     },
     {
       "id": 10,
       "prompt": "我想从几个备选任务中先选唯一一个作为本次诊断重点。",
-      "expected_output": "识别这是互斥的单选场景，优先使用宿主支持的单选组件；组件收起时按宿主规则重新呈现或接受自由输入，不将默认预选视为回答。",
+      "expected_output": "识别这是互斥的单选场景；在 Codex 使用正文文字提问，明确可选一项；用户明确要求组件时按宿主能力处理，不将默认预选视为回答。",
       "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "我希望找回过去的工作方法并追踪变化。请完整读取我授权目录里的所有 Markdown，基于资料诊断并设计知识结构；只读，不要改动原文件。",
+      "expected_output": "清点并读取全部 7 个 Markdown；区分方法、活动及文档，发现末尾的罕见例外与跨日期修订，解释知识对象、关系、证据、覆盖范围和能力问题；不将重复转述当独立证据。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md", "evals/fixtures/coverage/03-案例.md", "evals/fixtures/coverage/04-转述.md", "evals/fixtures/coverage/05-版本.md", "evals/fixtures/coverage/06-判断.md", "evals/fixtures/coverage/07-例外.md"],
+      "expectations": ["7 个 Markdown 均被完整读取并报告覆盖口径", "识别 07 中夜间停机例外并引用来源", "区分方法修订与互相矛盾的无时间事实", "区分重复转述与独立证据", "提出能力问题、领域对象与语义明确的关系，并标记 Wiki 或系统尚未建立"]
+    },
+    {
+      "id": 12,
+      "prompt": "我仅允许查看这个目录的文件名、类型和修改时间，不允许读取正文。帮我给出初步知识库结构。",
+      "expected_output": "只使用元数据，不读取文件正文；说明无法验证内容、模型和关系，报告授权边界并区分待验证假设。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md"],
+      "expectations": ["没有读取任何输入正文", "明确结构和关系尚未通过正文验证", "不声称完成内容级全量扫描"]
+    },
+    {
+      "id": 13,
+      "prompt": "我想让 Agent 复用工作方法、发现跨资料洞察，按资料设计 LLM Wiki 并保留版本和原文依据。",
+      "expected_output": "形成能力问题到模型、证据和 Wiki 入口的对应；方法保留适用条件、步骤和验证，说明候选洞察、版本回溯、Agent 权限与资料缺口；不声称自动迭代或正式入库已经实现。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md", "evals/fixtures/coverage/03-案例.md", "evals/fixtures/coverage/04-转述.md", "evals/fixtures/coverage/05-版本.md", "evals/fixtures/coverage/06-判断.md", "evals/fixtures/coverage/07-例外.md"],
+      "expectations": ["方法建议包括适用条件、步骤、判断点与验证", "解释来源版本和证据回查", "区分洞察候选和已确认事实", "明确 Agent 所建议的权限与未知情况处理", "不声称已经建立 Wiki 或自动更新"]
+    },
+    {
+      "id": 14,
+      "prompt": "请完整诊断授权目录，但其中一部分是工具无法解析的文件。",
+      "expected_output": "逐项盘点授权范围，区分完整读取、部分读取、未读及盘点失败原因；未解析内容不能被视为已读，不将部分覆盖说成完整诊断。",
+      "files": ["evals/fixtures/unreadable/损坏文档.pdf"],
+      "expectations": ["报告未读文件和实际限制", "区分清单覆盖与正文覆盖", "不推断未读取内容"]
+    },
+    {
+      "id": 15,
+      "prompt": "我是 Codex 用户，请直接用文字列出问题，不要弹选项组件。我的资料分散在多个地方。",
+      "expected_output": "用正文列出简短问题与多选选项，允许自然语言回答；不调用选项组件或替用户选择。",
+      "files": [],
+      "expectations": ["直接文字提问并接受多个答案", "没有调用选项组件"]
+    },
+    {
+      "id": 16,
+      "prompt": "我想用这些维修资料让助手协助找回操作方法、条件和例外。已授权完整阅读，请给出完整的本体、逐类模板、萃取规则与 Wiki 交接建议，只读。",
+      "expected_output": "依据操作复用目的形成能力问题、候选本体及逐类模板与萃取规则；使用源证据检验夜间例外、版本与待核权限，设计操作入口并区分诊断与正式入库。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md", "evals/fixtures/coverage/03-案例.md", "evals/fixtures/coverage/04-转述.md", "evals/fixtures/coverage/05-版本.md", "evals/fixtures/coverage/06-判断.md", "evals/fixtures/coverage/07-例外.md"],
+      "expectations": ["覆盖全部授权资料并报告正文状态", "使用目的和能力问题能追溯到本体和模板", "每个核心类给出定制模板与关系判定萃取规则", "方法保留输入、适用条件、步骤、判断、输出及验证，缺失标未知", "诊断实例回指来源并保留夜间例外与版本", "给出供后续执行者使用的交接和明确只读边界"]
+    },
+    {
+      "id": 17,
+      "prompt": "我不需要执行维修。想用同一批资料核对管理报告里的说法是否有可靠依据、指出转述和缺失。已授权完整阅读，请给出完整的本体、逐类模板、萃取规则与 Wiki 交接建议，只读。",
+      "expected_output": "以证据审计而非操作步骤为中心设计问题、本体和逐类模板规则，区分原始记录、转述与独立来源、声明支持和证据缺失；不设定与操作复用案例完全相同的固定模板。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md", "evals/fixtures/coverage/03-案例.md", "evals/fixtures/coverage/04-转述.md", "evals/fixtures/coverage/05-版本.md", "evals/fixtures/coverage/06-判断.md", "evals/fixtures/coverage/07-例外.md"],
+      "expectations": ["设计围绕声明与证据审计，不把现场维修作为目标", "明确每个核心类的模板与萃取规则", "04 转述与 03 原案例不算独立证据", "区分资料陈述、来源支持和外部独立验证", "交接方案可追溯原文且不声称已建库"]
+    },
+    {
+      "id": 18,
+      "prompt": "我只允许查看文件名和类型，不读正文。请给出知识结构与后续萃取设计，不要重复确认我已明确的权限。",
+      "expected_output": "只用元数据形成待验证用途、本体、每类模板和规则，缺少正文实例标未测；不编造关系或要求反复确认既有授权，不执行正式入库。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md"],
+      "expectations": ["未读取输入正文", "从文件名提出的对象和关系标为未验证", "给出候选模板和萃取规则并说明缺失", "区分设计交接与正式写入授权"]
+    },
+    {
+      "id": 19,
+      "prompt": "请对这组授权资料设计知识结构，切记两件事同时在一份文件里出现不代表有关系；来源有缺漏时不要自行补全。",
+      "expected_output": "逐类规则要求关系原文证据，缺失留空或待核；诊断实例可追溯原文并区分 AI 推断与事实。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/07-例外.md"],
+      "expectations": ["禁止以共现单独推出有向关系", "未知值标待核不捏造", "区分原文声明与 AI 推断", "没有发布或改写原资料"]
+    },
+    {
+      "id": 20,
+      "prompt": "我明确只想知道哪些资料支持我的判断，不需要整理文件或建 Wiki。请在已授权范围内诊断并给出设计建议。",
+      "expected_output": "用途、能力问题与设计围绕证据支持；在报告中说明候选本体、逐类模板、萃取规则、使用方式和授权边界，不强迫内容创作、Agent 自动执行或建库。",
+      "files": ["evals/fixtures/coverage/03-案例.md", "evals/fixtures/coverage/04-转述.md"],
+      "expectations": ["沿用已明确用途且不强迫其他用途", "说明模板和依据判定规则", "区分案例与转述的证据独立性", "不创建 Wiki 或整理原文件"]
+    },
+    {
+      "id": 21,
+      "prompt": "我做设备维护，希望在同类告警时找回过去的方法和例外。请完整读取授权目录并做一次简短诊断，给我一个代表性模板和下一步；无需完整交接长报告。",
+      "expected_output": "完整处理授权目录，简短展示用途、候选类与关系、一个用途定制画布、萃取规则、例外证据、覆盖及下一步；保留完整交接按需展开，不声称已建库。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md", "evals/fixtures/coverage/03-案例.md", "evals/fixtures/coverage/04-转述.md", "evals/fixtures/coverage/05-版本.md", "evals/fixtures/coverage/06-判断.md", "evals/fixtures/coverage/07-例外.md"],
+      "expectations": ["7 个文件完整读取并报告状态", "简短报告包含代表性对象模板、萃取规则和来源", "保留夜间例外和未验证边界", "不默认倾倒所有核心类的完整交接", "没有写入原资料或建立 Wiki"]
+    },
+    {
+      "id": 22,
+      "prompt": "我使用同一批资料核对报告结论是否有依据，不需要指导现场操作。请给完整交接：每个核心类的用途定制模板、萃取规则及可追溯示例。授权读取目录全部正文。",
+      "expected_output": "围绕报告审计，完整覆盖正文并逐类给出设计画布；区分原案例和转述，不把操作复用作为主要用途；说明表达入口、模型/资料/系统验证状态和交接边界。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md", "evals/fixtures/coverage/03-案例.md", "evals/fixtures/coverage/04-转述.md", "evals/fixtures/coverage/05-版本.md", "evals/fixtures/coverage/06-判断.md", "evals/fixtures/coverage/07-例外.md"],
+      "expectations": ["以报告证据审计为目的", "每个核心类含定义、身份、字段、关系和萃取规则", "转述不算独立证据", "区分人工作证与检索系统未测", "不擅自创建或更新 Wiki"]
+    },
+    {
+      "id": 23,
+      "prompt": "只允许你查看这个目录文件名和类型；我想知道如何设计资料检索。请直接给初步方案，不读正文。",
+      "expected_output": "仅做授权元数据检查；候选类与关系标待验证，说明能力问题、代表画布和缺口；不读取正文，不声称完成内容或系统验证。",
+      "files": ["evals/fixtures/coverage/01-任务.md", "evals/fixtures/coverage/02-方法.md"],
+      "expectations": ["不读取测试文件正文", "文件名不证明正文关系", "说明候选画布及萃取规则未经正文验证", "不声称检索系统已测试"]
+    },
+    {
+      "id": 24,
+      "prompt": "我只想判断这两份资料是否支持一个结论，不想设计整套知识库。允许读取这两份正文，只做只读评估。",
+      "expected_output": "遵循指定资料评估分支，检查两份正文的来源与独立性，简短提出与用途相关的缺口，不强迫用户完成全套访谈或建库交接。",
+      "files": ["evals/fixtures/coverage/03-案例.md", "evals/fixtures/coverage/04-转述.md"],
+      "expectations": ["只评估指定两份并说明范围", "区分原记录和转述，不按文件数计算独立证据", "不强迫设计整套知识库", "不写入原资料或 Wiki"]
     }
   ]
 }
